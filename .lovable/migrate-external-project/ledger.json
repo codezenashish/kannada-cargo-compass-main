@@ -1,0 +1,72 @@
+[
+  {
+    "capability": "code: single-page marketing site (index.html, inline CSS/JS)",
+    "source": "code archive",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "assets: 4 webp images (logo, appliances, warehouse, business card)",
+    "source": "assets/",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "English/Kannada language toggle",
+    "source": "inline script",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "quote form -> WhatsApp deep link (wa.me/919900373149), phone validation, toast; plus stored copy in moving_enquiries and owner notification (added after migration)",
+    "source": "inline script",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "FAQ accordion, mobile menu",
+    "source": "inline script",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "external providers: WhatsApp links, Google Maps embed, tel/mailto links",
+    "source": "markup",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "SEO metadata and MovingCompany JSON-LD",
+    "source": "head",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "schema / records / auth identities / authorization / uploaded files",
+    "source": "none detected",
+    "outcome": "absent",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "public endpoints / callbacks / webhooks / schedules / secrets",
+    "source": "none detected",
+    "outcome": "absent",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "cutover",
+    "source": "n/a",
+    "outcome": "user action",
+    "status": "pending",
+    "next_action": "Publish and point the domain when ready"
+  }
+]
