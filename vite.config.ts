@@ -1,18 +1,44 @@
-// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
-// or the app will break with duplicate plugins:
-//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
-//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
-//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
-// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
-// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
-// hosting already compresses at the edge.
-// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
+import { defineConfig, loadEnv, normalizePath } from "vite";
 
-export default defineConfig({
-  tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
+import { assertNoClientSecretLeaks } from "./src/server/config/env";
+
+const apiPort = process.env["PORT"] ?? "3001";
+const proxy = {
+  "/api": {
+    target: `http://127.0.0.1:${apiPort}`,
+    changeOrigin: false,
+    xfwd: true,
   },
+};
+const serverSource = normalizePath(fileURLToPath(new URL("./src/server/", import.meta.url)));
+
+export default defineConfig(({ mode }) => {
+  assertNoClientSecretLeaks(loadEnv(mode, process.cwd()));
+
+  return {
+    plugins: [
+      {
+        name: "client-server-boundary",
+        load(id) {
+          if (normalizePath(id).startsWith(serverSource)) {
+            this.error("Server modules cannot be included in the client bundle.");
+          }
+        },
+      },
+      react(),
+      tailwindcss(),
+    ],
+    resolve: {
+      tsconfigPaths: true,
+    },
+    server: { proxy },
+    preview: { proxy },
+    build: {
+      outDir: "dist",
+      emptyOutDir: true,
+    },
+  };
 });

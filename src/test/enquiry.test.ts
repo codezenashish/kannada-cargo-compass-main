@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildEnquiryMessage,
-  enquirySchema,
-  isValidIndianMobile,
-  whatsappUrl,
-} from "@/lib/enquiry";
+import { enquirySchema, isValidIndianMobile } from "@/shared/enquiry";
+import { buildEnquiryMessage, whatsappUrl } from "@/features/enquiry/whatsapp";
 
 describe("enquiry", () => {
   it("accepts only 10-digit Indian mobiles starting 6-9", () => {
@@ -41,6 +37,10 @@ describe("enquiry", () => {
       trap: "",
     };
     expect(enquirySchema.safeParse(base).success).toBe(true);
+    expect(enquirySchema.safeParse({ ...base, date: "2026-12-30" }).success).toBe(true);
+    expect(enquirySchema.safeParse({ ...base, date: "2026-02-31" }).success).toBe(false);
+    expect(enquirySchema.safeParse({ ...base, name: "Bad\u0000Name" }).success).toBe(false);
+    expect(enquirySchema.safeParse({ ...base, from: "Line1\nLine2" }).success).toBe(false);
     expect(enquirySchema.safeParse({ ...base, phone: "12345" }).success).toBe(false);
     expect(enquirySchema.safeParse({ ...base, to: "  " }).success).toBe(false);
   });

@@ -6,7 +6,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", ".output", ".vinxi", ".oj-cache"] },
+  { ignores: ["dist", ".vercel", "test-results", "playwright-report"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -20,20 +20,60 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/test/**", "src/server/**"],
+    rules: {
       "no-restricted-imports": [
         "error",
         {
-          paths: [
+          patterns: [
             {
-              name: "server-only",
+              group: [
+                "@tanstack/*",
+                "@supabase/*",
+                "@lovable.dev/*",
+                "@playwright/*",
+                "drizzle-orm",
+                "drizzle-orm/*",
+                "postgres",
+                "resend",
+                "hono",
+                "hono/*",
+                "@hono/node-server",
+              ],
               message:
-                "TanStack Start does not use the Next.js `server-only` package. Rename the module to `*.server.ts` or mark it with `@tanstack/react-start/server-only`.",
+                "Frontend source files must not import server packages, server modules, or removed legacy frameworks.",
+            },
+            {
+              regex: "(?:^|/)(?:server|api)(?:/|$)",
+              message: "Client and shared modules must not import server entry points.",
             },
           ],
         },
       ],
-      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
-      "@typescript-eslint/no-unused-vars": "off",
+    },
+  },
+  {
+    files: [
+      "api/**/*.ts",
+      "src/server/**/*.ts",
+      "e2e/**/*.ts",
+      "drizzle.config.ts",
+      "playwright.config.ts",
+      "vite.config.ts",
+      "vitest.config.ts",
+      "src/test/**/*.{ts,tsx}",
+    ],
+    languageOptions: {
+      globals: globals.node,
     },
   },
   eslintPluginPrettier,

@@ -1,36 +1,27 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+# Shrinidhi Packers & Movers — Project Guidelines
 
-## What Lovable manages
+This repository is a bilingual (English + Kannada) landing site and enquiry backend for **Shrinidhi Packers & Movers** (Hubballi, Karnataka).
+Local project agent skills live in `.agents/skills`.
 
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
+## Architecture
 
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
-<!-- LOVABLE:END -->
+- **Frontend:** React 19 + Vite SPA (`index.html`, `src/main.tsx`, `src/App.tsx`), Tailwind CSS v4 (`src/styles.css`), custom scoped landing styles (`src/site.css`), feature modules under `src/features/`, shared contracts under `src/shared/`, and a lazy Google Maps component (`src/features/landing/GoogleMapEmbed.tsx`).
+- **Backend API:** Hono REST API (`src/server/app.ts`, `api/index.ts`, `src/server/dev.ts`) exposing `GET /api/health` and `POST /api/enquiries`, served on the same origin under `/api/*` via `vercel.json` in production and Vite's dev proxy (`vite.config.ts`) locally.
+- **Database:** Drizzle ORM + `postgres` against Supabase PostgreSQL (`src/server/db/schema.ts`, `src/server/db/client.ts`, `src/server/repositories/enquiry.ts`, `src/server/db/migrations/`). Keep runtime `DATABASE_URL` (Transaction Pooler, port 6543, `prepare: false`) separate from `DATABASE_MIGRATION_URL` (Direct/Session Pooler, port 5432).
+- **Email:** Resend notification service (`src/server/services/email.ts`) triggered after successful enquiry persistence; email delivery errors must never fail a persisted enquiry response.
+- **Package manager & runtime:** `pnpm` (`pnpm@12.29.0`) and Node.js `24.x`.
 
-## Project rules
+## Non-Negotiable Constraints
 
-- The landing page keeps the original site's stylesheet in `src/site.css`, scoped under `.spm`; extend it there rather than mixing Tailwind utilities into the page. Why: the site was migrated 1:1 from a static HTML page.
-- Enquiry message and phone rules live in `src/lib/enquiry.ts` (tested in `src/test/enquiry.test.ts`). Why: the form hands off to WhatsApp in the click; `src/lib/enquiries.functions.ts` saves a copy to `moving_enquiries` and notifies the owner without blocking that hand-off.
-- The office map pin and directions link come from `src/lib/location.ts`. Why: one place to correct the coordinates.
+- **Styles:** `src/site.css` is scoped under `.spm` (and imported by `src/styles.css`). Preserve all responsive breakpoints, bilingual EN/KN copy, SEO metadata/JSON-LD in `index.html`, and the Google Map pin in `src/features/landing/location.ts` unless explicitly asked to change them.
+- **WhatsApp + Enquiry Flow:** Keep the WhatsApp handoff in `src/features/enquiry/useEnquiryForm.ts` synchronous on user submit without blocking on `/api/enquiries`, while persisting valid enquiries to `/api/enquiries`. Reject invalid payloads and honeypot submissions before any database write or email send.
+- **Security:** Never prefix secrets (`DATABASE_URL`, `DATABASE_MIGRATION_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `OWNER_EMAIL`) with `VITE_`. Never import `src/server/` modules or server SDKs from client or shared code. Tests in `src/test/` may import server modules.
+- **Database History:** Do not edit legacy `drizzle/` or `supabase/` artifacts, and never execute destructive migrations without an approved backup and maintenance plan.
+
+## Verification Commands
+
+- `pnpm lint` — ESLint across TS/TSX files
+- `pnpm typecheck` — strict TypeScript check (`tsc --noEmit`)
+- `pnpm test` — Vitest suite (API, DB integration, Resend email, UI/form tests)
+- `pnpm db:check` — Drizzle migration consistency check
+- `pnpm build` — production Vite SPA build into `dist/`

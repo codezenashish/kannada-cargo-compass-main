@@ -2,9 +2,10 @@ import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./drizzle/schema.ts",
-  out: "./drizzle/migrations",
+  schema: "./src/server/db/schema.ts",
+  out: "./src/server/db/migrations",
   dbCredentials: {
-    url: process.env["LOVABLE_DB_MIGRATION_URL"] ?? "",
+    // Migration URL (Direct / Session Pooler port 5432), kept separate from runtime DATABASE_URL.
+    url: process.env["DATABASE_MIGRATION_URL"] ?? "",
   },
 });
